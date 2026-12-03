@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import RequirementPicker from '~/modules/requirements/components/RequirementPicker.vue'
+import { useRequirements } from '~/modules/requirements/composables/useRequirements'
 import { ref, computed, watch, onMounted, reactive } from 'vue'
 import { useTasks } from '~/modules/tasks/composables/useTasks'
 import { useProjects } from '~/modules/projects/composables/useProjects'
@@ -84,6 +86,8 @@ const newTaskTitle = ref('')
 const newTaskDescription = ref('')
 const newTaskPriority = ref<string>('medium')
 const newTaskDueDate = ref('')
+const newTaskRequirementIds = ref<string[]>([])
+const { linkToTask, error: requirementsError } = useRequirements()
 
 // ── Explorer state ──
 const selectedProjectId = ref<string | null>(null)
@@ -294,6 +298,13 @@ const handleCreate = async () => {
   })
 
   if (task) {
+    // Link the chosen requirements (RF-R04); the task exists even if this fails.
+    if (newTaskRequirementIds.value.length) {
+      const linked = await linkToTask(task.id, newTaskRequirementIds.value)
+      if (!linked) {
+        toast.error('Tarea creada, pero no se pudieron vincular los requisitos', requirementsError.value ?? undefined)
+      }
+    }
     toast.success('Tarea creada exitosamente')
     showCreateDialog.value = false
     newTaskTitle.value = ''
@@ -302,6 +313,7 @@ const handleCreate = async () => {
     selectedModuleIds.value = []
     newTaskPriority.value = 'medium'
     newTaskDueDate.value = ''
+    newTaskRequirementIds.value = []
   } else {
     toast.error('Error', error.value || 'No se pudo crear la tarea')
   }
@@ -619,6 +631,10 @@ const handleCreate = async () => {
                 {{ p.label }}
               </Button>
             </div>
+          </div>
+          <div v-if="selectedProjectId" class="space-y-2">
+            <Label>Requisitos (opcional)</Label>
+            <RequirementPicker v-model="newTaskRequirementIds" :project-id="selectedProjectId" />
           </div>
           <div class="space-y-2">
             <Label for="task-due">Fecha limite (opcional)</Label>
