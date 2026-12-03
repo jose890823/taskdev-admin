@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { projectInviteRoles, projectRoleLabel } from '~/modules/_shared/roles'
+import type { ProjectRole } from '~/modules/projects/types'
+
+type InvitableProjectRole = Exclude<ProjectRole, 'owner'>
 import { ref, computed, onMounted } from 'vue'
 import { formatDayMonth } from '~/utils/date'
 import { useProjects } from '~/modules/projects/composables/useProjects'
@@ -214,7 +218,7 @@ const handleDeleteStatus = async (statusId: string) => {
 
 // ── Members ──
 const inviteEmail = ref('')
-const inviteRole = ref<'member' | 'admin' | 'viewer'>('member')
+const inviteRole = ref<InvitableProjectRole>('member')
 const showMemberInput = ref(false)
 const inviting = ref(false)
 
@@ -436,12 +440,6 @@ const getMemberInitials = (member: ProjectMember): string => {
   return member.userId.slice(0, 2).toUpperCase()
 }
 
-const roleLabels: Record<string, string> = {
-  owner: 'Propietario',
-  admin: 'Administrador',
-  member: 'Miembro',
-  viewer: 'Observador',
-}
 
 const priorityColor: Record<string, string> = {
   low: 'bg-gray-500 text-white border-gray-500',
@@ -1111,25 +1109,14 @@ onMounted(async () => {
                   <Input v-model="inviteEmail" type="email" placeholder="Email del usuario" class="flex-1 h-8" @keyup.enter="handleInvite" />
                   <div class="flex gap-1">
                     <Button
+                      v-for="option in projectInviteRoles"
+                      :key="option.value"
                       type="button" size="sm" class="h-8"
-                      :variant="inviteRole === 'member' ? 'default' : 'outline'"
-                      @click="inviteRole = 'member'"
+                      :title="option.description"
+                      :variant="inviteRole === option.value ? 'default' : 'outline'"
+                      @click="inviteRole = option.value"
                     >
-                      Miembro
-                    </Button>
-                    <Button
-                      type="button" size="sm" class="h-8"
-                      :variant="inviteRole === 'admin' ? 'default' : 'outline'"
-                      @click="inviteRole = 'admin'"
-                    >
-                      Admin
-                    </Button>
-                    <Button
-                      type="button" size="sm" class="h-8"
-                      :variant="inviteRole === 'viewer' ? 'default' : 'outline'"
-                      @click="inviteRole = 'viewer'"
-                    >
-                      Observador
+                      {{ option.label }}
                     </Button>
                   </div>
                   <Button size="sm" class="h-8" :disabled="!inviteEmail.trim() || inviting" @click="handleInvite">
@@ -1149,7 +1136,7 @@ onMounted(async () => {
                     </div>
                   </div>
                   <div class="flex items-center gap-2">
-                    <Badge variant="outline" class="text-xs">{{ roleLabels[member.role] || member.role }}</Badge>
+                    <Badge variant="outline" class="text-xs">{{ projectRoleLabel(member.role) }}</Badge>
                     <AlertDialog v-if="member.role !== 'owner'">
                       <AlertDialogTrigger as-child>
                         <Button size="sm" variant="ghost" class="h-7 w-7 p-0 text-muted-foreground hover:text-destructive">
@@ -1188,7 +1175,7 @@ onMounted(async () => {
                       <p class="text-[11px] text-muted-foreground">Pendiente</p>
                     </div>
                   </div>
-                  <Badge variant="secondary" class="text-xs">{{ roleLabels[inv.projectRole || 'member'] || inv.projectRole }}</Badge>
+                  <Badge variant="secondary" class="text-xs">{{ projectRoleLabel(inv.projectRole || 'member') }}</Badge>
                 </div>
               </CardContent>
             </Card>

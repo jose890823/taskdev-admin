@@ -1,4 +1,4 @@
-export type OrgRole = 'owner' | 'admin' | 'member'
+export type OrgRole = 'owner' | 'admin' | 'manager' | 'member'
 
 export interface Organization {
   id: string

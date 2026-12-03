@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { orgInviteRoles, orgRoleLabel } from '~/modules/_shared/roles'
+import type { OrgRole } from '~/modules/organizations/types'
 import { ref, computed, onMounted } from 'vue'
 import { useOrganizations } from '~/modules/organizations/composables/useOrganizations'
 import { useAuth } from '~/modules/auth/composables/useAuth'
@@ -70,15 +72,10 @@ const saveEditing = async () => {
 
 // Formulario de invitacion
 const inviteEmail = ref('')
-const inviteRole = ref<'member' | 'admin'>('member')
+const inviteRole = ref<Exclude<OrgRole, 'owner'>>('member')
 const inviting = ref(false)
 
 // Traducciones
-const roleLabels: Record<string, string> = {
-  owner: 'Propietario',
-  admin: 'Administrador',
-  member: 'Miembro',
-}
 
 const statusLabels: Record<string, string> = {
   pending: 'Pendiente',
@@ -228,7 +225,7 @@ const getMemberEmail = (member: any): string | null => {
                     <p v-if="getMemberEmail(member)" class="text-[11px] text-muted-foreground">{{ getMemberEmail(member) }}</p>
                   </div>
                 </div>
-                <Badge variant="outline" class="text-xs">{{ roleLabels[member.role] || member.role }}</Badge>
+                <Badge variant="outline" class="text-xs">{{ orgRoleLabel(member.role) }}</Badge>
               </div>
             </div>
           </CardContent>
@@ -250,22 +247,16 @@ const getMemberEmail = (member: any): string | null => {
                   class="flex-1 h-8"
                 />
                 <Button
+                  v-for="option in orgInviteRoles"
+                  :key="option.value"
                   type="button"
                   size="sm"
                   class="h-8"
-                  :variant="inviteRole === 'member' ? 'default' : 'outline'"
-                  @click="inviteRole = 'member'"
+                  :title="option.description"
+                  :variant="inviteRole === option.value ? 'default' : 'outline'"
+                  @click="inviteRole = option.value"
                 >
-                  Miembro
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  class="h-8"
-                  :variant="inviteRole === 'admin' ? 'default' : 'outline'"
-                  @click="inviteRole = 'admin'"
-                >
-                  Admin
+                  {{ option.label }}
                 </Button>
                 <Button type="submit" :disabled="inviting || !inviteEmail" size="sm" class="h-8">
                   {{ inviting ? 'Enviando...' : 'Invitar' }}
@@ -283,7 +274,7 @@ const getMemberEmail = (member: any): string | null => {
                 <div v-for="inv in pendingInvitations" :key="inv.id" class="flex items-center justify-between py-1.5 border-b border-border/50 last:border-0">
                   <div class="flex items-center gap-2">
                     <span class="text-xs font-medium">{{ inv.email }}</span>
-                    <Badge variant="outline" class="text-[10px] px-1 py-0">{{ roleLabels[inv.role] || inv.role }}</Badge>
+                    <Badge variant="outline" class="text-[10px] px-1 py-0">{{ orgRoleLabel(inv.role) }}</Badge>
                     <Badge variant="default" class="text-[10px] px-1 py-0">{{ statusLabels[inv.status] || inv.status }}</Badge>
                   </div>
                   <div class="flex items-center gap-1">
@@ -303,7 +294,7 @@ const getMemberEmail = (member: any): string | null => {
                 <div v-for="inv in otherInvitations" :key="inv.id" class="flex items-center justify-between py-1 text-muted-foreground border-b border-border/30 last:border-0">
                   <span class="text-xs">{{ inv.email }}</span>
                   <div class="flex items-center gap-1">
-                    <Badge variant="outline" class="text-[10px] px-1 py-0">{{ roleLabels[inv.role] || inv.role }}</Badge>
+                    <Badge variant="outline" class="text-[10px] px-1 py-0">{{ orgRoleLabel(inv.role) }}</Badge>
                     <Badge class="text-[10px] px-1 py-0" :variant="inv.status === 'accepted' ? 'default' : 'secondary'">{{ statusLabels[inv.status] || inv.status }}</Badge>
                   </div>
                 </div>

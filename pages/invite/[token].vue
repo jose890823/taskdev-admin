@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { orgRoleLabel, projectRoleLabel } from '~/modules/_shared/roles'
 import { ref, computed, onMounted } from 'vue'
 import { Button } from '~/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '~/components/ui/card'
@@ -29,12 +30,6 @@ const inviteInfo = ref<{
 
 const isProjectInvite = computed(() => !!inviteInfo.value?.projectName)
 
-const roleLabels: Record<string, string> = {
-  owner: 'Propietario',
-  admin: 'Administrador',
-  member: 'Miembro',
-  viewer: 'Observador',
-}
 
 onMounted(async () => {
   // Guardar token en localStorage para recuperarlo despues del login
@@ -154,11 +149,11 @@ const goToRegister = () => {
             <template v-if="isProjectInvite">
               <p class="text-xl font-semibold">{{ inviteInfo.projectName }}</p>
               <p class="text-sm text-muted-foreground">en {{ inviteInfo.organizationName }}</p>
-              <Badge variant="secondary">{{ roleLabels[inviteInfo.projectRole || 'member'] || inviteInfo.projectRole }}</Badge>
+              <Badge variant="secondary">{{ projectRoleLabel(inviteInfo.projectRole || 'member') }}</Badge>
             </template>
             <template v-else>
               <p class="text-xl font-semibold">{{ inviteInfo.organizationName }}</p>
-              <Badge variant="secondary">{{ roleLabels[inviteInfo.role] || inviteInfo.role }}</Badge>
+              <Badge variant="secondary">{{ orgRoleLabel(inviteInfo.role) }}</Badge>
             </template>
           </div>
 
@@ -187,11 +182,11 @@ const goToRegister = () => {
             <template v-if="isProjectInvite">
               <p class="text-xl font-semibold">{{ inviteInfo.projectName }}</p>
               <p class="text-sm text-muted-foreground">en {{ inviteInfo.organizationName }}</p>
-              <Badge variant="secondary">{{ roleLabels[inviteInfo.projectRole || 'member'] || inviteInfo.projectRole }}</Badge>
+              <Badge variant="secondary">{{ projectRoleLabel(inviteInfo.projectRole || 'member') }}</Badge>
             </template>
             <template v-else>
               <p class="text-xl font-semibold">{{ inviteInfo.organizationName }}</p>
-              <Badge variant="secondary">{{ roleLabels[inviteInfo.role] || inviteInfo.role }}</Badge>
+              <Badge variant="secondary">{{ orgRoleLabel(inviteInfo.role) }}</Badge>
             </template>
           </div>
 

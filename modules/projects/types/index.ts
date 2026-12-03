@@ -1,4 +1,4 @@
-export type ProjectRole = 'owner' | 'admin' | 'member' | 'viewer'
+export type ProjectRole = 'owner' | 'admin' | 'qa' | 'member' | 'viewer'
 
 export interface Project {
   id: string
