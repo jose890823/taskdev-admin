@@ -6,7 +6,7 @@ import DevicePage from '~/pages/device.vue'
 
 const { navigateToMock, routeQuery } = vi.hoisted(() => ({
   navigateToMock: vi.fn(),
-  routeQuery: { value: {} as Record<string, string> },
+  routeQuery: { value: {} as Record<string, string | string[]> },
 }))
 
 mockNuxtImport('navigateTo', () => navigateToMock)
@@ -94,6 +94,25 @@ describe('device approval page', () => {
       `/login?redirect=${encodeURIComponent('/device?code=WDJB-MJHT')}`,
     )
     expect(device.lookup).not.toHaveBeenCalled()
+  })
+
+  it('keeps the code intact through the login redirect', async () => {
+    auth.isAuthenticated.value = false
+    routeQuery.value = { code: 'ab&next=/x' }
+
+    await mountPage()
+
+    expect(navigateToMock).toHaveBeenCalledWith(
+      `/login?redirect=${encodeURIComponent(`/device?code=${encodeURIComponent('AB&NEXT=/X')}`)}`,
+    )
+  })
+
+  it('uses the first code when the link repeats it', async () => {
+    routeQuery.value = { code: ['WDJB-MJHT', 'BCDF-GHJK'] }
+
+    await mountPage()
+
+    expect(device.lookup).toHaveBeenCalledWith('WDJB-MJHT')
   })
 
   it('looks the code up right away when it comes in the link', async () => {

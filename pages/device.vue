@@ -19,7 +19,9 @@ const route = useRoute()
 const { isAuthenticated, user } = useAuth()
 const { request, outcome, loading, error, normalizeCode, lookup, approve, deny } = useDeviceLogin()
 
-const code = ref(normalizeCode((route.query.code as string) || ''))
+// A repeated ?code= arrives as an array: use the first one.
+const queryCode = [route.query.code].flat()[0]
+const code = ref(normalizeCode(typeof queryCode === 'string' ? queryCode : ''))
 const canLookup = computed(
   () => normalizeCode(code.value).replace('-', '').length === 8 && !loading.value,
 )
@@ -43,7 +45,7 @@ const startOver = () => {
 
 onMounted(async () => {
   if (!isAuthenticated.value) {
-    const target = code.value ? `/device?code=${code.value}` : '/device'
+    const target = code.value ? `/device?code=${encodeURIComponent(code.value)}` : '/device'
     await navigateTo(`/login?redirect=${encodeURIComponent(target)}`)
     return
   }
