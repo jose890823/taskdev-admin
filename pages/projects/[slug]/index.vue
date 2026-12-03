@@ -27,6 +27,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '~/components/ui/select'
 import DataTable from '~/components/shared/DataTable/DataTable.vue'
+import RequirementsPanel from '~/modules/requirements/components/RequirementsPanel.vue'
 import type { ColumnDef } from '~/components/shared/DataTable/types'
 import type { Task, BulkPositionItem } from '~/modules/tasks/types'
 import type { Project, ProjectMember, ProjectModule, CreateModuleDto } from '~/modules/projects/types'
@@ -525,11 +526,12 @@ onMounted(async () => {
         </div>
       </div>
 
-      <Tabs default-value="overview" class="w-full">
+      <Tabs :default-value="(route.query.tab as string) || 'overview'" class="w-full">
         <TabsList>
           <TabsTrigger value="overview">General</TabsTrigger>
           <TabsTrigger v-if="isRootProject" value="subprojects">Sub-proyectos ({{ childProjects.length }})</TabsTrigger>
           <TabsTrigger value="tasks">Tareas ({{ projectTasks.length }})</TabsTrigger>
+          <TabsTrigger value="requirements">Requisitos</TabsTrigger>
           <TabsTrigger value="board">Tablero</TabsTrigger>
           <TabsTrigger value="members">Miembros ({{ projectMembers.length }})</TabsTrigger>
         </TabsList>
@@ -1080,6 +1082,14 @@ onMounted(async () => {
         </TabsContent>
 
         <!-- Tab: Board (Kanban) -->
+        <TabsContent value="requirements">
+          <RequirementsPanel
+            :project-id="currentProject.id"
+            :project-slug="currentProject.slug"
+            :modules="projectModules"
+          />
+        </TabsContent>
+
         <TabsContent value="board">
           <KanbanBoard
             :statuses="taskStatuses"
