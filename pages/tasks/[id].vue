@@ -7,6 +7,8 @@ import { useToast } from '~/composables/useToast'
 import { useBreadcrumbMeta } from '~/composables/useBreadcrumbMeta'
 import { Button } from '~/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
+import TaskRequirements from '~/modules/requirements/components/TaskRequirements.vue'
+import NotesPanel from '~/modules/requirements/components/NotesPanel.vue'
 import { Badge } from '~/components/ui/badge'
 import { Input } from '~/components/ui/input'
 import { Checkbox } from '~/components/ui/checkbox'
@@ -50,6 +52,10 @@ const {
   projects, projectModules, taskStatuses, globalStatuses, projectMembers,
   fetchAll: fetchProjects, fetchModules, fetchStatuses, fetchGlobalStatuses, fetchMembers,
 } = useProjects()
+
+// Project slug, to link requirements to their detail page
+const projectSlug = computed(() =>
+  projects.value.find(p => p.id === currentTask.value?.projectId)?.slug ?? null)
 
 // All statuses (project or global depending on task type)
 const availableStatuses = computed(() => {
@@ -774,6 +780,20 @@ const getInitials = (assignee: TaskAssignee) => {
                 <p class="font-medium text-foreground">Motivo</p>
                 <p v-for="reason in aiUsageSummary.reasons" :key="reason">{{ reason }}</p>
               </div>
+            </CardContent>
+          </Card>
+
+          <!-- Requirements (RF-R04, RF-R09) -->
+          <Card v-if="currentTask.projectId">
+            <CardContent class="p-4">
+              <TaskRequirements :task-id="taskId" :project-id="currentTask.projectId" :project-slug="projectSlug" />
+            </CardContent>
+          </Card>
+
+          <!-- Notes (RF-R15) -->
+          <Card>
+            <CardContent class="p-4">
+              <NotesPanel :parent="{ taskId }" />
             </CardContent>
           </Card>
 
