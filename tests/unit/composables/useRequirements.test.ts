@@ -91,6 +91,15 @@ describe('useRequirements', () => {
     expect(error.value).toBe('No tienes permiso para eliminar requisitos')
   })
 
+  it('sends the whole new order to reorder', async () => {
+    fetchMock.mockResolvedValueOnce(ok(null))
+    const { reorder } = useRequirements()
+    expect(await reorder('p1', ['r2', 'r1'])).toBe(true)
+    expect(fetchMock).toHaveBeenCalledWith(`${API}/projects/p1/requirements/reorder`, {
+      method: 'PATCH', headers: auth, body: { ids: ['r2', 'r1'] },
+    })
+  })
+
   it('imports markdown and returns created and skipped', async () => {
     const result = { totalFound: 2, created: [{ id: 'r1', code: 'RF-01' }], skipped: [{ code: 'RF-02', line: 3, reason: 'already_exists' }] }
     fetchMock.mockResolvedValueOnce(ok(result))

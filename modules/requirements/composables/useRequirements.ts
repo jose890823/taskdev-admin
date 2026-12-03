@@ -92,17 +92,22 @@ export const useRequirements = () => {
       return true
     }, 'Error eliminando el requisito')) ?? false
 
+  const done = async (fn: () => Promise<unknown>, fallback: string) =>
+    (await run(async () => {
+      await fn()
+      return true
+    }, fallback)) ?? false
+
+  /** Positions become the index in `ids`: always send the whole project list. */
+  const reorder = (projectId: string, ids: string[]) =>
+    done(() => call(`/projects/${projectId}/requirements/reorder`, { method: 'PATCH', body: { ids } }), 'Error reordenando requisitos')
+
   const importMarkdown = (projectId: string, markdown: string) =>
     run(
       () => call<ImportResult>(`/projects/${projectId}/requirements/import`, { method: 'POST', body: { markdown } }),
       'Error importando requisitos',
     )
 
-  const done = async (fn: () => Promise<unknown>, fallback: string) =>
-    (await run(async () => {
-      await fn()
-      return true
-    }, fallback)) ?? false
 
   const linkTasks = (requirementId: string, taskIds: string[]) =>
     done(() => call(`/requirements/${requirementId}/tasks`, { method: 'POST', body: { taskIds } }), 'Error vinculando tareas')
@@ -123,7 +128,7 @@ export const useRequirements = () => {
 
   return {
     requirements, summary, current, taskRequirements, loading, error,
-    fetchList, fetchSummary, fetchById, create, update, remove, importMarkdown,
+    fetchList, fetchSummary, fetchById, create, update, remove, reorder, importMarkdown,
     linkTasks, unlinkTask, fetchTaskRequirements, linkToTask, unlinkFromTask,
   }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { groupRequirements, progressRangeParams } from '~/modules/requirements/utils/grouping'
+import { groupRequirements, moveWithinGroup, progressRangeParams } from '~/modules/requirements/utils/grouping'
 import { req } from './fixtures'
 
 const modules = [{ id: 'm1', name: 'Auth' }, { id: 'm2', name: 'Pagos' }]
@@ -41,5 +41,29 @@ describe('progressRangeParams', () => {
     expect(progressRangeParams('0-49')).toEqual({ minProgress: 0, maxProgress: 49 })
     expect(progressRangeParams('50-99')).toEqual({ minProgress: 50, maxProgress: 99 })
     expect(progressRangeParams('100')).toEqual({ minProgress: 100, maxProgress: 100 })
+  })
+})
+
+describe('moveWithinGroup', () => {
+  const ids = (l: { id: string }[]) => l.map(r => r.id)
+  // full list order: b(RF,m2) c(RF) d(RF,m1) a(RNF)
+  const full = [list[1], list[2], list[3], list[0]]
+
+  it('swaps a requirement with its neighbour in the same group, keeping everything else', () => {
+    const rf = full.filter(r => r.type === 'functional')
+    expect(ids(moveWithinGroup(full, rf, 'd', -1)!)).toEqual(['b', 'd', 'c', 'a'])
+    expect(ids(moveWithinGroup(full, rf, 'b', 1)!)).toEqual(['c', 'b', 'd', 'a'])
+  })
+
+  it('skips items of other groups between the two neighbours', () => {
+    const withGap = [list[1], list[0], list[2]] // b(RF) a(RNF) c(RF)
+    const rf = withGap.filter(r => r.type === 'functional')
+    expect(ids(moveWithinGroup(withGap, rf, 'c', -1)!)).toEqual(['c', 'a', 'b'])
+  })
+
+  it('returns null at the edges of the group', () => {
+    const rf = full.filter(r => r.type === 'functional')
+    expect(moveWithinGroup(full, rf, 'b', -1)).toBeNull()
+    expect(moveWithinGroup(full, rf, 'd', 1)).toBeNull()
   })
 })

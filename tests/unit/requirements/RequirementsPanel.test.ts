@@ -12,6 +12,7 @@ const api = vi.hoisted(() => ({
   fetchSummary: vi.fn(),
   create: vi.fn(),
   importMarkdown: vi.fn(),
+  reorder: vi.fn(),
 }))
 const state = {
   requirements: ref<any[]>([]),
@@ -158,6 +159,44 @@ describe('RequirementsPanel', () => {
     expect(result).toContain('1 creados de 3 encontrados')
     expect(result).toContain('RF-01 (línea 2): ya existe')
     expect(result).toContain('RF-07 (línea 3): repetido en el documento')
+    expect(api.fetchList).toHaveBeenCalledTimes(2)
+  })
+  it('moves a requirement down within its group and saves the full order', async () => {
+    api.reorder.mockResolvedValueOnce(true)
+    const wrapper = await mountPanel()
+    await wrapper.findAll('[data-test="move-down"]')[0].trigger('click')
+    await flushPromises()
+    expect(api.reorder).toHaveBeenCalledWith('p1', ['r2', 'r1', 'r3'])
+    expect(wrapper.findAll('[data-test="requirement-row"]').map(r => r.text().slice(0, 5))).toEqual(['RF-02', 'RF-01', 'RNF-0'])
+  })
+
+  it('disables moving at the edges of a group', async () => {
+    const wrapper = await mountPanel()
+    const up = wrapper.findAll('[data-test="move-up"]')
+    const down = wrapper.findAll('[data-test="move-down"]')
+    expect(up[0].attributes('disabled')).toBeDefined()
+    expect(down[1].attributes('disabled')).toBeDefined()
+    expect(up[2].attributes('disabled')).toBeDefined()
+  })
+
+  it('hides reordering while a filter is active, since only the full list can be reordered', async () => {
+    const wrapper = await mountPanel()
+    expect(wrapper.find('[data-test="move-up"]').exists()).toBe(true)
+    await wrapper.get('[data-test="filter-type"]').setValue('functional')
+    await flushPromises()
+    expect(wrapper.find('[data-test="move-up"]').exists()).toBe(false)
+    expect(wrapper.text()).toContain('Quita los filtros para reordenar')
+  })
+
+  it('restores the order and reports the error when saving it fails', async () => {
+    api.reorder.mockImplementationOnce(async () => {
+      state.error.value = 'No tienes permiso para modificar requisitos'
+      return false
+    })
+    const wrapper = await mountPanel()
+    await wrapper.findAll('[data-test="move-down"]')[0].trigger('click')
+    await flushPromises()
+    expect(toast.error).toHaveBeenCalledWith('No se pudo reordenar', 'No tienes permiso para modificar requisitos')
     expect(api.fetchList).toHaveBeenCalledTimes(2)
   })
 })

@@ -67,3 +67,24 @@ export const progressRangeParams = (
     default: return {}
   }
 }
+
+/**
+ * Moves `id` one step (-1 up, +1 down) among `groupItems` (the requirements of its
+ * group, in list order) by swapping it with its neighbour inside the full list.
+ * Returns the new full list, or null at the edges of the group.
+ */
+export const moveWithinGroup = <T extends { id: string }>(
+  full: T[],
+  groupItems: T[],
+  id: string,
+  direction: -1 | 1,
+): T[] | null => {
+  const index = groupItems.findIndex(r => r.id === id)
+  const neighbour = groupItems[index + direction]
+  if (index < 0 || !neighbour) return null
+  const next = [...full]
+  const a = next.findIndex(r => r.id === id)
+  const b = next.findIndex(r => r.id === neighbour.id)
+  ;[next[a], next[b]] = [next[b], next[a]]
+  return next
+}

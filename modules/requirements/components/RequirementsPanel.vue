@@ -14,7 +14,8 @@ import {
   requirementStatusLabels, requirementTypeLabel, useRequirements,
 } from '../composables/useRequirements'
 import {
-  groupRequirements, progressRangeParams, progressRanges, type ModuleRef, type ProgressRange,
+  groupRequirements, moveWithinGroup, progressRangeParams, progressRanges,
+  type ModuleRef, type ProgressRange, type RequirementGroup,
 } from '../utils/grouping'
 import type {
   CreateRequirementDto, ImportResult, RequirementPriority, RequirementStatus, RequirementType,
@@ -29,7 +30,7 @@ const props = defineProps<{
 const toast = useToast()
 const {
   requirements, summary, loading, error,
-  fetchList, fetchSummary, create, importMarkdown,
+  fetchList, fetchSummary, create, reorder, importMarkdown,
 } = useRequirements()
 
 const filters = reactive({
@@ -77,6 +78,22 @@ const summaryText = computed(() => {
   const base = `${s.done} de ${s.total} requisitos completos`
   return s.percentDone === null ? base : `${base} (${s.percentDone} %)`
 })
+
+// --- Reorder (only over the full, unfiltered list: positions are list indexes) ---
+const reordering = ref(false)
+
+const move = async (group: RequirementGroup, id: string, direction: -1 | 1) => {
+  const next = moveWithinGroup(requirements.value, group.items, id, direction)
+  if (!next) return
+  requirements.value = next
+  reordering.value = true
+  const ok = await reorder(props.projectId, next.map(r => r.id))
+  reordering.value = false
+  if (!ok) {
+    toast.error('No se pudo reordenar', error.value ?? undefined)
+    await load()
+  }
+}
 
 const statusVariant = (status: RequirementStatus) =>
   status === 'done' ? 'default' : status === 'discarded' ? 'outline' : 'secondary'
@@ -218,6 +235,9 @@ const selectClass = 'h-8 rounded-md border border-input bg-background px-2 text-
       </Button>
     </div>
 
+    <p v-if="hasFilters && requirements.length > 1" class="text-[11px] text-muted-foreground">
+      Quita los filtros para reordenar.
+    </p>
     <p v-if="error && !showCreate && !showImport" class="text-xs text-destructive">{{ error }}</p>
 
     <div v-if="loading && !requirements.length" class="text-xs text-muted-foreground">Cargando...</div>
@@ -234,7 +254,7 @@ const selectClass = 'h-8 rounded-md border border-input bg-background px-2 text-
         > · {{ group.moduleName }}</span>
       </p>
       <NuxtLink
-        v-for="req in group.items"
+        v-for="(req, index) in group.items"
         :key="req.id"
         :to="detailPath(req.id)"
         class="flex items-center gap-3 rounded-md border px-3 py-2 hover:bg-muted/50 transition-colors"
@@ -249,6 +269,24 @@ const selectClass = 'h-8 rounded-md border border-input bg-background px-2 text-
           {{ req.progress.totalTasks }} {{ req.progress.totalTasks === 1 ? 'tarea' : 'tareas' }}
         </span>
         <RequirementProgress :progress="req.progress" compact />
+        <div v-if="!hasFilters" class="flex flex-col -my-1" @click.prevent.stop>
+          <button
+            type="button"
+            class="text-[10px] leading-none px-1 text-muted-foreground hover:text-foreground disabled:opacity-30"
+            :disabled="reordering || index === 0"
+            :aria-label="`Subir ${req.code}`"
+            data-test="move-up"
+            @click="move(group, req.id, -1)"
+          >▲</button>
+          <button
+            type="button"
+            class="text-[10px] leading-none px-1 text-muted-foreground hover:text-foreground disabled:opacity-30"
+            :disabled="reordering || index === group.items.length - 1"
+            :aria-label="`Bajar ${req.code}`"
+            data-test="move-down"
+            @click="move(group, req.id, 1)"
+          >▼</button>
+        </div>
       </NuxtLink>
     </div>
 
