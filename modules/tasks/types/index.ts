@@ -33,11 +33,21 @@ export interface TaskAiUsageExecution {
   updatedAt: string
 }
 
+/** A person beside a task: who created it, or who assigned someone. */
+export interface PersonRef {
+  id: string
+  firstName: string
+  lastName: string
+  email?: string
+}
+
 export interface TaskAssignee {
   id: string
   firstName: string
   lastName: string
   email: string
+  /** Who assigned this person; null on assignments older than the record. */
+  assignedBy?: PersonRef | null
 }
 
 export interface Task {
@@ -54,6 +64,7 @@ export interface Task {
   assignedTo?: TaskAssignee | null
   assignees?: TaskAssignee[]
   createdById: string
+  createdBy?: PersonRef | null
   organizationId?: string | null
   priority: TaskPriority
   scheduledDate?: string | null

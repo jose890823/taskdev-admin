@@ -3,6 +3,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useTasks } from '~/modules/tasks/composables/useTasks'
 import { useProjects } from '~/modules/projects/composables/useProjects'
 import { useAuth } from '~/modules/auth/composables/useAuth'
+import { taskOrigin } from '~/modules/tasks/utils/origin'
 import { useToast } from '~/composables/useToast'
 import { useBreadcrumbMeta } from '~/composables/useBreadcrumbMeta'
 import { Button } from '~/components/ui/button'
@@ -38,7 +39,7 @@ const taskId = route.params.id as string
 const toast = useToast()
 const config = useRuntimeConfig()
 const apiUrl = config.public.apiUrl as string
-const { accessToken } = useAuth()
+const { accessToken, user: authUser } = useAuth()
 
 const { setMeta } = useBreadcrumbMeta()
 
@@ -274,6 +275,9 @@ onMounted(async () => {
     await fetchGlobalStatuses()
   }
 })
+
+// ── Computed: who created the task and who assigned it ──
+const origin = computed(() => taskOrigin(currentTask.value ?? {}, authUser.value?.id))
 
 // ── Computed: current assignees ──
 
@@ -625,6 +629,18 @@ const getInitials = (assignee: TaskAssignee) => {
                       </div>
                     </PopoverContent>
                   </Popover>
+                </div>
+              </div>
+
+              <!-- Who created it and who assigned it -->
+              <div v-if="origin.createdBy || origin.assignedBy" class="grid grid-cols-2 gap-3">
+                <div v-if="origin.createdBy" class="space-y-1">
+                  <p class="text-xs font-medium text-muted-foreground uppercase tracking-wider">Creada por</p>
+                  <p class="text-sm truncate">{{ origin.createdBy }}</p>
+                </div>
+                <div v-if="origin.assignedBy" class="space-y-1">
+                  <p class="text-xs font-medium text-muted-foreground uppercase tracking-wider">{{ origin.assignedLabel }}</p>
+                  <p class="text-sm truncate">{{ origin.assignedBy }}</p>
                 </div>
               </div>
 
