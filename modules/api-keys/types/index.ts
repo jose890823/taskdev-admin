@@ -124,3 +124,17 @@ export interface ApiKeyListParams {
   page?: number
   limit?: number
 }
+
+/** Active-key limits a super admin can edit (backend /admin/api-key-limits). */
+export interface ApiKeyActiveLimits {
+  maxActivePerUser: number
+  maxActivePerUserProject: number
+  maxActivePerProject: number
+}
+
+export interface ApiKeyLimitsView extends ApiKeyActiveLimits {
+  defaults: ApiKeyActiveLimits
+  updatedAt: string | null
+}
+
+export const API_KEY_ACTIVE_LIMIT_RANGE = { min: 1, max: 1000 } as const

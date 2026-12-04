@@ -23,6 +23,7 @@ import { Checkbox } from '~/components/ui/checkbox'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '~/components/ui/select'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '~/components/ui/dialog'
 import PaginationControls from '~/components/shared/PaginationControls.vue'
+import ApiKeyLimitsCard from '~/components/api-keys/ApiKeyLimitsCard.vue'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -225,6 +226,8 @@ const goToPage = async (page: number) => {
     <div v-if="safeError" role="alert" class="rounded-lg border border-destructive bg-destructive/10 px-4 py-3 text-destructive">
       {{ safeError }}
     </div>
+
+    <ApiKeyLimitsCard v-if="isSuperAdmin" />
 
     <Card>
       <CardHeader><CardTitle>Claves administradas</CardTitle><CardDescription>Estado y propietario determinados por el servidor.</CardDescription></CardHeader>
