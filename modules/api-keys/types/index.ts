@@ -20,6 +20,10 @@ export type ApiKeyScope =
   | 'organizations:read'
   | 'invitations:read'
   | 'invitations:write'
+  | 'requirements:read'
+  | 'requirements:write'
+  | 'notes:read'
+  | 'notes:write'
 
 export const API_KEY_SCOPES: readonly ApiKeyScope[] = [
   'tasks:read',
@@ -41,6 +45,10 @@ export const API_KEY_SCOPES: readonly ApiKeyScope[] = [
   'organizations:read',
   'invitations:read',
   'invitations:write',
+  'requirements:read',
+  'requirements:write',
+  'notes:read',
+  'notes:write',
 ]
 
 export const MAX_API_KEY_SCOPES = API_KEY_SCOPES.length
