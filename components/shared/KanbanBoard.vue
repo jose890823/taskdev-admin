@@ -5,6 +5,7 @@ import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { Input } from '~/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '~/components/ui/popover'
+import TaskQuickAssign from '~/components/shared/TaskQuickAssign.vue'
 import type { TaskStatus } from '~/modules/projects/types'
 import type { Task, TaskAssignee, BulkPositionItem } from '~/modules/tasks/types'
 import { useTasks } from '~/modules/tasks/composables/useTasks'
@@ -221,7 +222,18 @@ const isOverdue = (date: string | null | undefined) => {
   return new Date(date) < today
 }
 
+// Assignees changed from a card, until the parent reloads the tasks.
+const assigneeOverrides = reactive<Record<string, TaskAssignee[]>>({})
+watch(() => props.tasks, () => {
+  for (const id of Object.keys(assigneeOverrides)) delete assigneeOverrides[id]
+})
+
+const handleAssigneesUpdated = (task: Task, assignees: TaskAssignee[]) => {
+  assigneeOverrides[task.id] = assignees
+}
+
 const getTaskAssignees = (task: Task): TaskAssignee[] => {
+  if (assigneeOverrides[task.id]) return assigneeOverrides[task.id]
   if (task.assignees && task.assignees.length > 0) return task.assignees
   if (task.assignedTo) return [task.assignedTo]
   return []
@@ -563,8 +575,18 @@ const handleDragEnd = () => {
               </span>
             </div>
 
+            <!-- Quick assign: the avatars open the project's members -->
+            <TaskQuickAssign
+              v-if="projectId"
+              class="flex-shrink-0"
+              :task-id="task.id"
+              :project-id="projectId"
+              :assignees="getTaskAssignees(task)"
+              :max-avatars="MAX_VISIBLE_AVATARS"
+              @updated="(assignees) => handleAssigneesUpdated(task, assignees)"
+            />
             <!-- Stacked avatars -->
-            <div v-if="getTaskAssignees(task).length > 0" class="flex -space-x-1.5 flex-shrink-0">
+            <div v-else-if="getTaskAssignees(task).length > 0" class="flex -space-x-1.5 flex-shrink-0">
               <div
                 v-for="(assignee, idx) in getTaskAssignees(task).slice(0, MAX_VISIBLE_AVATARS)"
                 :key="assignee.id"
