@@ -18,6 +18,8 @@ const mocks = {
   createApiKey: vi.fn(),
   replaceApiKey: vi.fn(),
   revokeApiKey: vi.fn(),
+  fetchLimits: vi.fn(),
+  updateLimits: vi.fn(),
   fetchAll: vi.fn().mockResolvedValue(undefined),
   fetchUsers: vi.fn().mockResolvedValue(undefined),
 }
@@ -93,6 +95,21 @@ const mountPage = async () => {
 }
 
 describe('API-key management page', () => {
+  it('shows the active-key limits only to superadmins', async () => {
+    const limits = { maxActivePerUser: 100, maxActivePerUserProject: 3, maxActivePerProject: 50 }
+    mocks.fetchLimits.mockResolvedValue({ ...limits, defaults: limits, updatedAt: null })
+
+    const userPage = await mountPage()
+    expect(userPage.find('[data-testid="api-key-limits"]').exists()).toBe(false)
+    expect(mocks.fetchLimits).not.toHaveBeenCalled()
+    userPage.unmount()
+
+    mocks.isSuperAdmin.value = true
+    const adminPage = await mountPage()
+    expect(adminPage.find('[data-testid="api-key-limits"]').exists()).toBe(true)
+    expect(mocks.fetchLimits).toHaveBeenCalledTimes(1)
+  })
+
   it('keeps owner selection unavailable to users and available only to superadmins', async () => {
     const userPage = await mountPage()
     expect(userPage.find('#owner-id').exists()).toBe(false)

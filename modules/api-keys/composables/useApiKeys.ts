@@ -2,6 +2,8 @@ import { ref } from 'vue'
 import { useRuntimeConfig } from '#app'
 import { useAuth } from '~/modules/auth/composables/useAuth'
 import type {
+  ApiKeyActiveLimits,
+  ApiKeyLimitsView,
   ApiKeyListParams,
   ApiKeyListResponse,
   ApiKeyMetadata,
@@ -152,5 +154,19 @@ export const useApiKeys = () => {
     })
   }
 
-  return { apiKeys, currentApiKey, pagination, loading, error, fetchApiKeys, fetchApiKey, createApiKey, replaceApiKey, revokeApiKey }
+  const fetchLimits = async (): Promise<ApiKeyLimitsView> => {
+    const response = await fetchWithAuth<ApiKeyResponse<ApiKeyLimitsView>>(`${getApiUrl()}/admin/api-key-limits`, { method: 'GET' })
+    return response.data
+  }
+
+  const updateLimits = async (limits: ApiKeyActiveLimits): Promise<ApiKeyLimitsView> => {
+    try {
+      const response = await fetchWithAuth<ApiKeyResponse<ApiKeyLimitsView>>(`${getApiUrl()}/admin/api-key-limits`, { method: 'PATCH', body: limits })
+      return response.data
+    } catch (requestError: any) {
+      throw new Error(getErrorMessage(requestError))
+    }
+  }
+
+  return { apiKeys, currentApiKey, pagination, loading, error, fetchApiKeys, fetchApiKey, createApiKey, replaceApiKey, revokeApiKey, fetchLimits, updateLimits }
 }
