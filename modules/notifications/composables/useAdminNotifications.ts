@@ -9,6 +9,7 @@ import type {
   CleanExpiredResponse,
 } from '../types'
 import { useAuth } from '~/modules/auth/composables/useAuth'
+import { readPage } from '~/utils/paginated'
 
 const getApiUrl = () => {
   const config = useRuntimeConfig()
@@ -103,10 +104,12 @@ export const useAdminNotifications = () => {
         params,
       })
       if (response.success && response.data) {
-        notifications.value = Array.isArray(response.data) ? response.data : []
-        total.value = response.pagination?.total || response.data?.length || 0
-        unreadCount.value = response.data.unreadCount || 0
-        page.value = response.pagination?.page || 1
+        // Sent as { data: { data, unreadCount, pagination } }.
+        const result = readPage<any>(response)
+        notifications.value = result.items
+        total.value = result.total
+        unreadCount.value = Number(result.extra.unreadCount ?? 0)
+        page.value = result.page
       } else {
         notifications.value = []
         total.value = 0

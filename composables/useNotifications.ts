@@ -2,6 +2,7 @@ import { ref, computed } from 'vue'
 import type { Notification } from '~/modules/notifications/types'
 import { useNotificationSocket } from './useNotificationSocket'
 import { useAuth } from '~/modules/auth/composables/useAuth'
+import { readPage } from '~/utils/paginated'
 
 const notifications = ref<Notification[]>([])
 const unreadCount = ref(0)
@@ -38,7 +39,8 @@ export const useNotifications = () => {
       })
 
       if (response.success) {
-        notifications.value = response.data
+        // Sent as { data: { data, unreadCount, pagination } }.
+        notifications.value = readPage<Notification>(response).items
       }
     } catch (e: any) {
       console.error('Error fetching notifications:', e)

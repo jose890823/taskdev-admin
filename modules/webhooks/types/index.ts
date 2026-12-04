@@ -41,14 +41,11 @@ export interface WebhookFilters {
   limit?: number
 }
 
+/** `GET` list response: the list in `data`, the pagination beside it. */
 export interface WebhookEventListResponse {
   success: boolean
-  data: {
-    events: WebhookEvent[]
-    total: number
-    page: number
-    limit: number
-  }
+  data: WebhookEvent[]
+  pagination: { total: number; page: number; limit: number; totalPages: number }
   message?: string
 }
 

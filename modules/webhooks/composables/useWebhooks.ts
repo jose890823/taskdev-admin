@@ -3,11 +3,11 @@ import type {
   WebhookEvent,
   WebhookStats,
   WebhookFilters,
-  WebhookEventListResponse,
   WebhookEventResponse,
   WebhookStatsResponse,
 } from '../types'
 import { useAuth } from '~/modules/auth/composables/useAuth'
+import { readPage } from '~/utils/paginated'
 
 const getApiUrl = () => {
   const config = useRuntimeConfig()
@@ -87,20 +87,16 @@ export const useWebhooks = () => {
         ...(filters?.eventType && { eventType: filters.eventType }),
       }
 
-      const response = await fetchWithAuth<WebhookEventListResponse>(`${getApiUrl()}/webhooks/events`, {
+      const response = await fetchWithAuth<unknown>(`${getApiUrl()}/webhooks/events`, {
         method: 'GET',
         params,
       })
 
-      if (response.success && response.data) {
-        events.value = Array.isArray(response.data.events) ? response.data.events : []
-        total.value = response.data.total || events.value.length
-        page.value = response.data.page || 1
-        limit.value = response.data.limit || 10
-      } else {
-        events.value = []
-        total.value = 0
-      }
+      const result = readPage<WebhookEvent>(response, limit.value)
+      events.value = result.items
+      total.value = result.total
+      page.value = result.page
+      limit.value = result.limit
 
       return response
     } catch (e: any) {

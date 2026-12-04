@@ -45,14 +45,11 @@ export interface JobFilters {
   limit?: number
 }
 
+/** `GET` list response: the list in `data`, the pagination beside it. */
 export interface JobExecutionListResponse {
   success: boolean
-  data: {
-    executions: JobExecution[]
-    total: number
-    page: number
-    limit: number
-  }
+  data: JobExecution[]
+  pagination: { total: number; page: number; limit: number; totalPages: number }
   message?: string
 }
 

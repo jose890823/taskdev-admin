@@ -4,10 +4,10 @@ import type {
   JobStatus,
   JobFilters,
   TriggerJobDto,
-  JobExecutionListResponse,
   JobStatusResponse,
 } from '../types'
 import { useAuth } from '~/modules/auth/composables/useAuth'
+import { readPage } from '~/utils/paginated'
 
 const getApiUrl = () => {
   const config = useRuntimeConfig()
@@ -91,20 +91,16 @@ export const useJobs = () => {
         ...(filters?.status && { status: filters.status }),
       }
 
-      const response = await fetchWithAuth<JobExecutionListResponse>(`${getApiUrl()}/jobs/executions`, {
+      const response = await fetchWithAuth<unknown>(`${getApiUrl()}/jobs/executions`, {
         method: 'GET',
         params,
       })
 
-      if (response.success && response.data) {
-        executions.value = Array.isArray(response.data.executions) ? response.data.executions : []
-        total.value = response.data.total || 0
-        page.value = response.data.page || 1
-        limit.value = response.data.limit || 10
-      } else {
-        executions.value = []
-        total.value = 0
-      }
+      const result = readPage<JobExecution>(response, limit.value)
+      executions.value = result.items
+      total.value = result.total
+      page.value = result.page
+      limit.value = result.limit
 
       return response
     } catch (e: any) {
